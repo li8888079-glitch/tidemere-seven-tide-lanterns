@@ -40,9 +40,19 @@ relight every lantern, then ring the Tide Bell at the lighthouse.
   lighthouse), ring the Tide Bell, then free-roam
 - **Three ways to travel** — boots, a horse you can mount anywhere, and a sail
   skiff for the mere and coast
-- **Living world** — day/night cycle with stars and moon, drifting cloud
-  shadows, birds, fireflies, animated water, a turning windmill, a sweeping
-  lighthouse beam
+- **Living world** — day/night cycle with stars, moon and aurora, drifting
+  cloud shadows, birds, butterflies, fireflies, animated water, a turning
+  windmill, a sweeping lighthouse beam, and a hot-air balloon crossing the sky
+- **Rich scenery in every biome** — festival bunting and lantern strings in the
+  village, cherry blossom and bamboo groves, sunflower and lavender fields,
+  hay bales and a scarecrow, a glowing mushroom ring, a stone circle and
+  ancient tide ruins, a waterfall with a rainbow below Crystal Hollow, a
+  desert oasis with a camel caravan and giant bones, an igloo, snowman and
+  frozen pond on the peak, sea stacks, a rock arch, tide pools, shells,
+  coral, lily pads, a treasure chest on the island, a tall ship at anchor,
+  and a giant pearl shell by the lighthouse
+- **Animals** — deer, a fox, rabbits, sheep, camels, ducks, a goat and the
+  village cat wander their home ranges
 - **People and peril** — 6 villagers with dialogue, gloom wisps guarding the
   shrines, sword combat, hearts and stamina
 - **Collectibles** — 36 glow shards hidden across the biomes
