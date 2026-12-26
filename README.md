@@ -19,6 +19,14 @@ gilded dunes, a snow-crowned observatory, a shining mere with an island, a
 river, and a sea coast. Cross it **on foot, on horseback, or under sail**,
 relight every lantern, then ring the Tide Bell at the lighthouse.
 
+## Polish & performance
+
+Viewport-culled terrain and entity rendering, capped particles, screen
+shake, a stamina dash with brief invulnerability (**F**), periodic rain,
+tavern/guild healing, fast travel between lit lanterns (click one on the
+map), a boss health bar for the Gloom Sovereign, and a fuller save
+(lanterns, shards, kills, ribbon).
+
 ## Controls
 
 | Key | Action |

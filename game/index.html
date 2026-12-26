@@ -933,14 +933,14 @@ const params=new URLSearchParams(location.search);
 const SHOT=params.get('shot');
 let mode=SHOT||params.get('play')?'play':'title';
 let timeOfDay=0.71,elapsed=0,mapOpen=false,showRoute=true,muted=false;
-let toast='',toastT=0,banner='',bannerT=0,region='';
+let toast='',toastT=0,banner='',bannerT=0,region='',shake=0,shakeX=0,shakeY=0,dashT=0,rainT=0;
 const player={x:3450,y:2420,vx:0,vy:0,dir:0.6,speed:235,hp:6,maxhp:6,stam:1,walk:0,swing:0,hurt:0,mode:'foot'};
 const horse={x:3340,y:2500,dir:0.6,walk:0};
 const boat={x:3340,y:2820,dir:-1.2,speed:0};
 let lit=new Set(),shards=new Set(),waypoint=null,kills=0,finale=false,won=false,ribbon=false,bossSpawned=false,ribbonSaved=false;
 try{const s=JSON.parse(localStorage.getItem('tidemere')||'null');
- if(s&&!SHOT){lit=new Set(s.lit);player.x=s.x;player.y=s.y;ribbon=!!s.ribbon;}}catch(e){}
-function save(){try{localStorage.setItem('tidemere',JSON.stringify({lit:[...lit],x:player.x,y:player.y,ribbon}));}catch(e){}}
+ if(s&&!SHOT){lit=new Set(s.lit);player.x=s.x;player.y=s.y;ribbon=!!s.ribbon;shards=new Set(s.shards||[]);kills=s.kills||0;}}catch(e){}
+function save(){try{localStorage.setItem('tidemere',JSON.stringify({lit:[...lit],x:player.x,y:player.y,ribbon,shards:[...shards],kills}));}catch(e){}}
 const cam={x:player.x,y:player.y};
 const keys={};let mouse={x:0,y:0,down:false};
 const NPCS=[
@@ -1266,10 +1266,16 @@ function collide(p,r){
   if(d<c.r+r&&d>0.01){p.x=c.x+(p.x-c.x)/d*(c.r+r);p.y=c.y+(p.y-c.y)/d*(c.r+r);}}}
 function update(dt){
  elapsed+=dt;timeOfDay=(timeOfDay+dt/480)%1;
+ shake=Math.max(0,shake-dt*2.6);shakeX=rr(-1,1)*shake*14;shakeY=rr(-1,1)*shake*11;
+ if(dashT>0)dashT-=dt;
+ rainT+=dt;const raining=(rainT%150)>118;
+ if(raining&&mode==='play'&&rnd()<.85)particles.push({x:player.x+rr(-700,700),y:player.y-560,
+  vx:-130,vy:620,life:1.05,t:0,color:'rgba(190,225,245,.8)',r:1.7});
  if(toastT>0)toastT-=dt;if(bannerT>0)bannerT-=dt;
  for(const c of clouds){c.x+=c.v*dt;if(c.x>W+400)c.x=-400;}
  for(const b of birds){b.x+=Math.cos(b.a)*b.v*dt;b.y+=Math.sin(b.a)*b.v*dt;
   if(b.x<0||b.x>W||b.y<0||b.y>H){b.a+=Math.PI;b.x=clamp(b.x,10,W-10);b.y=clamp(b.y,10,H-10);}}
+ if(particles.length>420)particles.splice(0,particles.length-420);
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.t+=dt;
   p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=160*dt;if(p.t>p.life)particles.splice(i,1);}
  for(const n of NPCS){n.ph+=dt*.4;const tx=n.hx+Math.sin(n.ph)*70,ty=n.hy+Math.cos(n.ph*.7)*44;
@@ -1313,7 +1319,7 @@ function update(dt){
  // wisps
  for(const w of WISPS){if(w.dead)continue;const d=dist(w.x,w.y,player.x,player.y);
   if(d<300&&d>46){w.x+=(player.x-w.x)/d*88*dt;w.y+=(player.y-w.y)/d*88*dt;}
-  if(d<44&&player.hurt<=0&&player.mode!=='boat'&&!SHOT){player.hp--;player.hurt=1.1;chime(220);
+  if(d<44&&player.hurt<=0&&player.mode!=='boat'&&!SHOT){player.hp--;player.hurt=1.1;shake=Math.max(shake,.55);chime(220);
    if(player.hp<=1&&ribbon&&!ribbonSaved){ribbonSaved=true;player.hp=3;player.hurt=2.2;
     burst(player.x,player.y-24,60,'#ff8fab',240);chime(1174);
     say('💗 The crimson ribbon flares warm on your wrist — the luck of the woman who loves you. Death lets go. This time.',7);}
@@ -1322,7 +1328,7 @@ function update(dt){
     say('You wake by the Port Saffron fountain, lantern still lit. The road forgives.');}}}
  // shards
  for(const s of SHARDS){if(shards.has(s.id))continue;
-  if(dist(s.x,s.y,player.x,player.y)<42){shards.add(s.id);chime(990);
+  if(dist(s.x,s.y,player.x,player.y)<42){shards.add(s.id);save();chime(990);
    burst(s.x,s.y,14,'#ffe9a8',120);say(`Glow shard ${shards.size} / ${SHARDS.length} — it hums like a tiny bell.`,2.6);}}
  // region banner
  const near=LANDMARKS.reduce((a,l)=>dist(player.x,player.y,l.x,l.y)<dist(player.x,player.y,a.x,a.y)?l:a);
@@ -1369,6 +1375,12 @@ function interact(){
   say('You board the skiff. WASD to sail, E to step ashore. The whole mere is yours.');return;}
  if(dist(player.x,player.y,horse.x,horse.y)<96){player.mode='horse';chime(392);
   say('Mounted! Shift to gallop. Roads, meadows, dunes — cross the world your way.');return;}
+ if(dist(player.x,player.y,3780,2380)<130||dist(player.x,player.y,3460,2120)<130){
+  if(player.hp<player.maxhp){player.hp=player.maxhp;chime(784);
+   burst(player.x,player.y-30,36,'#ffb3c6',170);
+   say('🍲 Hot stew, a warm hearth, and Lyra humming in the corner. Hearts fully restored.',5);}
+  else say('🍲 The tavern smells of stew and woodsmoke. You are already fighting fit, courier.',4);
+  return;}
  if(dist(player.x,player.y,3362,2510)<110){
   say(lit.size>=7?'✦ The prophecy stone is warm. Every line has come true: seven lights, the waking sword, the finished song — and a courier who walked through death and came home.':
    lit.size>=3?'✦ “...the courier who walks through death nine times...” The carved lines glow faintly now. Some of them, you realise, are about you.':
@@ -1423,11 +1435,13 @@ function render(){
  const scale=clamp(Math.min(VW/1250,VH/780),.55,1.5);
  const ox=VW/2-cam.x*scale,oy=VH/2-cam.y*scale;
  ctx.fillStyle='#0b5d82';ctx.fillRect(0,0,VW,VH);
- ctx.save();ctx.translate(ox,oy);ctx.scale(scale,scale);
- ctx.drawImage(terrain,0,0);
+ ctx.save();ctx.translate(ox+shakeX,oy+shakeY);ctx.scale(scale,scale);
+ {const vx=Math.max(0,cam.x-VW/scale/2-60),vy=Math.max(0,cam.y-VH/scale/2-60),
+   vw2=Math.min(W-vx,VW/scale+120),vh2=Math.min(H-vy,VH/scale+120);
+  ctx.drawImage(terrain,vx,vy,vw2,vh2,vx,vy,vw2,vh2);}
  // animated water glints near camera
  seed=99;ctx.strokeStyle='rgba(225,250,255,.5)';ctx.lineWidth=2.4;
- for(let i=0;i<130;i++){const x=cam.x+rr(-950,950),y=cam.y+rr(-620,620);
+ for(let i=0;i<80;i++){const x=cam.x+rr(-950,950),y=cam.y+rr(-620,620);
   if(!isWater(x,y))continue;const ph=Math.sin(elapsed*2.4+hash(x,y)*9);
   if(ph<.25)continue;ctx.globalAlpha=ph*.7;const l=22+ph*26;
   ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+l/2,y-5,x+l,y);ctx.stroke();}
@@ -1618,8 +1632,8 @@ function render(){
    ctx.moveTo(hx-12,hy+6);ctx.lineTo(hx-34,hy-4);ctx.lineTo(hx-11,hy-5);ctx.closePath();
    ctx.moveTo(hx+12,hy+6);ctx.lineTo(hx+34,hy-4);ctx.lineTo(hx+11,hy-5);ctx.closePath();ctx.fill();}
   if(dist(n.x,n.y,player.x,player.y)<185)text(ctx,n.name,n.x,n.y-66,16,'#fff3d6','center');}});
- for(const w of WISPS)if(!w.dead)ents.push({y:w.y,f:()=>drawWisp(w)});
- for(const a of ANIMALS)ents.push({y:a.y,f:()=>drawAnimal(a)});
+ for(const w of WISPS)if(!w.dead&&Math.abs(w.x-cam.x)<1150&&Math.abs(w.y-cam.y)<800)ents.push({y:w.y,f:()=>drawWisp(w)});
+ for(const a of ANIMALS)if(Math.abs(a.x-cam.x)<1150&&Math.abs(a.y-cam.y)<800)ents.push({y:a.y,f:()=>drawAnimal(a)});
  if(player.mode!=='horse')ents.push({y:horse.y,f:()=>drawHorse(horse.x,horse.y,horse.dir,horse.walk)});
  if(player.mode!=='boat')ents.push({y:boat.y,f:()=>drawBoat(boat.x,boat.y,boat.dir,false)});
  ents.push({y:player.y+4,f:()=>{
@@ -1638,7 +1652,7 @@ function render(){
  for(const p of particles){ctx.globalAlpha=1-p.t/p.life;ctx.fillStyle=p.color;
   ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();}
  ctx.globalAlpha=1;
- seed=1234;for(let i=0;i<70;i++){const x=cam.x+rr(-900,900),y=cam.y+rr(-560,560);
+ seed=1234;for(let i=0;i<44;i++){const x=cam.x+rr(-900,900),y=cam.y+rr(-560,560);
   if(isWater(x,y))continue;const tw=.35+.65*Math.abs(Math.sin(elapsed*2.6+i*1.7));
   glow(x+Math.sin(elapsed+i)*16,y+Math.cos(elapsed*.8+i)*11,17,'rgba(255,225,140,A)',.5*tw);}
  ctx.strokeStyle='rgba(30,45,55,.8)';ctx.lineWidth=2.6;ctx.lineCap='round';
@@ -1861,6 +1875,12 @@ function drawHUD(){
  const hh=Math.floor(((timeOfDay+.25)%1)*24),mm=Math.floor((((timeOfDay+.25)%1)*24%1)*60);
  text(ctx,`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}  ·  ${player.mode==='boat'?'⛵ sailing':player.mode==='horse'?'🐎 riding':'🥾 on foot'}`,
   VW-118,my+mr+48,15.5,'#ffffff','center');
+ {const boss=WISPS.find(w=>w.boss&&!w.dead);
+  if(boss&&dist(boss.x,boss.y,player.x,player.y)<900){
+   panel(ctx,VW/2-260,84,520,54,.72);
+   text(ctx,'☠  THE GLOOM SOVEREIGN',VW/2,108,19,'#ff9a9a','center');
+   ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(VW/2-230,118,460,10);
+   ctx.fillStyle='#c0453e';ctx.fillRect(VW/2-230,118,460*clamp(boss.hp/9,0,1),10);}}
  // banner
  if(bannerT>0){ctx.globalAlpha=clamp(bannerT,0,1);
   text(ctx,banner,VW/2,118,40,'#fff6df','center');
@@ -1873,7 +1893,7 @@ function drawHUD(){
   wrapText(toast,VW/2,VH-100,720,22);}
  // controls hint
  panel(ctx,VW/2-430,VH-40,860,30,.45);
- text(ctx,'WASD move · Shift sprint · E interact / mount / sail · Space sword · M map & route · R route · N sound',
+ text(ctx,'WASD move · Shift sprint · E interact / mount / sail · Space sword · F dash · M map & route · R route · N sound',
   VW/2,VH-19,15,'#d9edf2','center');
 }
 function wrapText(s,x,y,maxW,lh){const words=s.split(' ');let line='',yy=y;
@@ -1966,6 +1986,12 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;
  if(k==='m'||k==='escape')mapOpen=k==='m'?!mapOpen:false;
  if(k==='e'&&mode==='play'&&!mapOpen)interact();
  if(k===' '&&mode==='play'&&!mapOpen)swing();
+ if(k==='f'&&mode==='play'&&!mapOpen&&player.mode==='foot'&&dashT<=0&&player.stam>.25){
+  dashT=.85;player.stam-=.25;player.hurt=Math.max(player.hurt,.34);
+  const dx=Math.cos(player.dir),dy=Math.sin(player.dir);
+  for(let i=1;i<=5;i++){const nx=player.x+dx*34*i,ny=player.y+dy*34*i;
+   if(!isWater(nx,ny)||nearRoad(nx,ny,34)){player.x=nx;player.y=ny;}else break;}
+  burst(player.x,player.y-14,20,'#bfe8f2',170);chime(880);}
  if(k==='r')showRoute=!showRoute;
  if(k==='n'){muted=!muted;if(AC)AC._m.gain.value=muted?0:.16;say(muted?'Sound off.':'Sound on.');}});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
@@ -1975,8 +2001,14 @@ cv.addEventListener('click',e=>{audio();
   say('Port Saffron at golden hour. Follow the gold route — or press M and plot your own road.',5);return;}
  if(mapOpen&&mapRect){const{x,y,w,h}=mapRect;
   if(e.clientX>x&&e.clientX<x+w&&e.clientY>y&&e.clientY<y+h){
-   waypoint={x:(e.clientX-x)/w*W,y:(e.clientY-y)/h*H,name:'Your plotted route'};
-   chime(740);say('Route plotted. The gold dashes are yours now.',3);}}
+   const wx=(e.clientX-x)/w*W,wy=(e.clientY-y)/h*H;
+   const dest=LANDMARKS.find(l=>l.lantern&&lit.has(l.id)&&dist(wx,wy,l.x,l.y)<190);
+   if(dest&&player.mode!=='boat'){player.x=dest.x+40;player.y=dest.y+120;cam.x=player.x;cam.y=player.y;
+    if(player.mode==='horse'){horse.x=player.x+56;horse.y=player.y+20;}
+    mapOpen=false;burst(player.x,player.y-30,60,'#ffd98a',240);chime(1046);
+    say(`✦ You ride the lantern-light to ${dest.name}. The beams remember you.`,4.5);}
+   else{waypoint={x:wx,y:wy,name:'Your plotted route'};
+    chime(740);say('Route plotted. The gold dashes are yours now. (Click a lit lantern to fast-travel.)',3.5);}}}
  else if(mode==='play'){player.dir=Math.atan2(e.clientY-VH/2,e.clientX-VW/2);swing();}});
 // ---------- screenshot staging (real game states) ----------
 if(SHOT){
