@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 let napi;
 try { napi = require('@napi-rs/canvas'); }
 catch { napi = require('/tmp/shot-tools/node_modules/@napi-rs/canvas'); }
-const {createCanvas} = napi;
+const {createCanvas, loadImage} = napi;
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const html = readFileSync(join(root, 'game/index.html'), 'utf8');
 const script = html.match(/<script>([\s\S]*)<\/script>/)[1];
@@ -33,10 +33,14 @@ globalThis.addEventListener = () => {};
 globalThis.requestAnimationFrame = cb => { rafCb = cb; };
 globalThis.window = globalThis;
 
+globalThis.__textures = {
+  grass: await loadImage(join(root, 'game/assets/grass.webp')),
+  water: await loadImage(join(root, 'game/assets/water.webp')),
+};
 eval(script);
 let t = 1000;
 for (let i = 0; i < 110 && rafCb; i++) { const cb = rafCb; rafCb = null; t += 16.7; cb(t); }
 if (errStub.textContent) { console.error(errStub.textContent); process.exit(1); }
 const out = join(root, 'screenshots', which === 'title' ? 'title.jpg' : `shot${which}.jpg`);
-writeFileSync(out, main.toBuffer('image/jpeg', 84));
+writeFileSync(out, main.toBuffer('image/jpeg', 78));
 console.log('wrote', out);

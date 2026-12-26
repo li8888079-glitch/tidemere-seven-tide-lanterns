@@ -254,6 +254,23 @@ function buildTerrain(){
  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(8,24,30,.5)');g.fillStyle=vg;g.fillRect(0,0,W,H);
 }
 buildTerrain();
+// photorealistic texture grain over the painted terrain (grass + water)
+function applyTextures(grass,water){
+ const g=terrain.getContext('2d');
+ const layer=(img,pred,alpha,mode)=>{
+  if(!img)return;g.save();g.beginPath();
+  for(let x=0;x<W;x+=32)for(let y=0;y<H;y+=32)
+   if(pred(x+16,y+16))g.rect(x,y,32,32);
+  g.clip();g.globalAlpha=alpha;g.globalCompositeOperation=mode;
+  const pat=g.createPattern(img,'repeat');g.fillStyle=pat;g.fillRect(0,0,W,H);g.restore();};
+ const green=(x,y)=>['meadow','forest','sand'].includes(biome(x,y));
+ layer(grass,green,.34,'overlay');layer(grass,green,.45,'soft-light');
+ layer(water,isWater,.38,'overlay');layer(water,isWater,.45,'soft-light');}
+if(typeof __textures!=='undefined')applyTextures(__textures.grass,__textures.water);
+else{const gi=new Image(),wi=new Image();let loaded=0;
+ const done=()=>{if(++loaded===2)applyTextures(gi,wi);};
+ gi.onload=done;wi.onload=done;gi.onerror=done;wi.onerror=done;
+ gi.src='assets/grass.webp';wi.src='assets/water.webp';}
 // ---------- state ----------
 const keyart=new Image();keyart.src='assets/keyart.webp';
 const params=new URLSearchParams(location.search);

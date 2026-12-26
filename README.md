@@ -72,5 +72,5 @@ node main.ts
 
 ## License
 
-MIT — see `LICENSE`. Key art in `game/assets/keyart.webp` was generated for
+MIT — see `LICENSE`. Key art and the photorealistic grass/water terrain textures in `game/assets/` were generated for
 this project; all other art is drawn in code at runtime.
