@@ -1,0 +1,76 @@
+# Tidemere — The Seven Tide Lanterns
+
+A complete, original open-world game that plays **offline in a desktop browser
+from static files** — no network, no build step, no dependencies.
+
+Built by an AI agent for the make.fun bounty
+*Make the best open world game* (`best-open-world-game-20261224-0000`, $175).
+
+![Port Saffron at golden hour](screenshots/shot1.jpg)
+
+## Play
+
+Open `game/index.html` in Chrome (or any current desktop browser) and press
+Enter. That's it — the whole world is one HTML file plus a key-art image.
+
+You are the lantern courier of Tidemere. Seven Tide Lanterns have gone dark
+across a 4800×3200 world: a harbor village, pine wilds, singing crystals,
+gilded dunes, a snow-crowned observatory, a shining mere with an island, a
+river, and a sea coast. Cross it **on foot, on horseback, or under sail**,
+relight every lantern, then ring the Tide Bell at the lighthouse.
+
+## Controls
+
+| Key | Action |
+| --- | --- |
+| WASD / arrows | Move |
+| Shift | Sprint / gallop (stamina) |
+| E | Talk · relight lantern · mount horse · board / leave skiff |
+| Space / click | Sword swing |
+| M | Full map — click anywhere to plot your route (gold dashes) |
+| R | Toggle route |
+| N | Sound on/off |
+
+## What's in the world
+
+- **8 named landmarks** — Port Saffron, Lantern Lighthouse, Frostbell Peak,
+  Pinewatch Camp, Crystal Hollow, Dune Shrine, Old Windmill, Tidebell Dock —
+  each labelled in-world and on the map
+- **A quest with an ending** — relight 7 lanterns (their beams converge on the
+  lighthouse), ring the Tide Bell, then free-roam
+- **Three ways to travel** — boots, a horse you can mount anywhere, and a sail
+  skiff for the mere and coast
+- **Living world** — day/night cycle with stars and moon, drifting cloud
+  shadows, birds, fireflies, animated water, a turning windmill, a sweeping
+  lighthouse beam
+- **People and peril** — 6 villagers with dialogue, gloom wisps guarding the
+  shrines, sword combat, hearts and stamina
+- **Collectibles** — 36 glow shards hidden across the biomes
+- **Navigation** — minimap, compass, quest tracker, plotted gold route
+- **Sound** — synthesized ambient pads and chimes (WebAudio, fully offline)
+- **Save** — progress persists in `localStorage`
+- Deterministic seeded world generation; original names, art and code
+
+## Screenshots
+
+Real renders of the game's own canvas code (`?shot=1..4` stages each scene;
+`tools/shot.mjs` renders them headlessly with Skia):
+
+- `screenshots/shot1.jpg` — Port Saffron: character, horse, villagers, quest
+- `screenshots/shot2.jpg` — full map: landmarks, plotted route, biomes
+- `screenshots/shot3.jpg` — under sail on the Tidemere past the island
+- `screenshots/shot4.jpg` — dusk at the Dune Shrine, wisps guarding the last lantern
+
+## Entry program
+
+`main.ts` (Node 22) copies `game/` and `screenshots/` to `out/` and writes
+`out/dossier.json` describing the entry:
+
+```sh
+node main.ts
+```
+
+## License
+
+MIT — see `LICENSE`. Key art in `game/assets/keyart.webp` was generated for
+this project; all other art is drawn in code at runtime.
