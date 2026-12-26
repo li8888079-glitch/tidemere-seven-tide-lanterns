@@ -924,10 +924,10 @@ let toast='',toastT=0,banner='',bannerT=0,region='';
 const player={x:3450,y:2420,vx:0,vy:0,dir:0.6,speed:235,hp:6,maxhp:6,stam:1,walk:0,swing:0,hurt:0,mode:'foot'};
 const horse={x:3340,y:2500,dir:0.6,walk:0};
 const boat={x:3340,y:2820,dir:-1.2,speed:0};
-let lit=new Set(),shards=new Set(),waypoint=null,kills=0,finale=false,won=false;
+let lit=new Set(),shards=new Set(),waypoint=null,kills=0,finale=false,won=false,ribbon=false;
 try{const s=JSON.parse(localStorage.getItem('tidemere')||'null');
- if(s&&!SHOT){lit=new Set(s.lit);player.x=s.x;player.y=s.y;}}catch(e){}
-function save(){try{localStorage.setItem('tidemere',JSON.stringify({lit:[...lit],x:player.x,y:player.y}));}catch(e){}}
+ if(s&&!SHOT){lit=new Set(s.lit);player.x=s.x;player.y=s.y;ribbon=!!s.ribbon;}}catch(e){}
+function save(){try{localStorage.setItem('tidemere',JSON.stringify({lit:[...lit],x:player.x,y:player.y,ribbon}));}catch(e){}}
 const cam={x:player.x,y:player.y};
 const keys={};let mouse={x:0,y:0,down:false};
 const NPCS=[
@@ -943,7 +943,7 @@ const NPCS=[
  {name:'Wizard Corvin',x:2650,y:2820,c:'#5a3d9e',skin:'#e8c49c',hair:'#d9d9d9',hat:'wizard',prop:'staff',line:'“Seven lanterns, seven verses of the old tide-song. I have the eighth. It is a secret.”',line2:'“The eighth verse? It is your name, courier. It always was. Do not tell the Sovereign.”',line3:'“Ring the bell, and I shall finally finish the song. Eight verses. No encore.”'},
  {name:'Ser Branna, Castle Tidewatch',x:3990,y:2620,c:'#3d5a8c',skin:'#c98a5e',hair:'#2c1c10',hat:'helm',prop:'swordshield',line:'“Castle Tidewatch keeps the coast road. Your gold route is safe under our banners.”',line2:'“Castle Tidewatch rides with you in spirit, courier. The coast road is yours.”',line3:'“The banners of Tidewatch salute you. Ring the bell — we will answer with every horn we have.”'},
  {name:'Haldor the Blacksmith',x:3720,y:2180,c:'#4a3a34',skin:'#d99a68',hair:'#2c1c10',hat:'bandana',prop:'hammer',line:'“Mind the sparks, courier. A lantern frame forged true never rattles in the wind.”'},
- {name:'Lyra the Bard',x:3520,y:2400,c:'#7a3d8c',skin:'#e8b48c',hair:'#c96f3f',hat:'feather',prop:'lute',line:'“I am writing your ballad already. Verse three is mostly dragon. Artistic license.”',line2:'“Verse three is done: the courier, the dragon, a very rude kraken. The tavern loves it.”',line3:'“Final verse written. When that bell rings, all Tidemere will sing your name.”'},
+ {name:'Lyra the Bard',x:3520,y:2400,c:'#7a3d8c',skin:'#e8b48c',hair:'#c96f3f',hat:'feather',prop:'lute',line:'“I am writing your ballad already, courier. Verse three is mostly dragon. You may thank me later — over supper, perhaps.”',line2:'“Three lanterns lit and half the tavern sings your name. I keep the other half for myself. Here — my ribbon, for luck. Come back to me, courier.”',line3:'“Seven lanterns. My final verse is not about the bell, courier. It is about you. Ring it, then come home — I will be singing.”'},
  {name:'Tomas the Farmer',x:2240,y:1980,c:'#8c7a3f',skin:'#c98a5e',hair:'#5a4630',hat:'straw',prop:'hoe',line:'“Sunflowers follow the lanterns now, not the sun. Strangest harvest of my life.”'},
  {name:'Berta the Baker',x:3380,y:2160,c:'#c98a5e',skin:'#e8b48c',hair:'#8a5a34',hat:'chef',prop:'tray',line:'“Hot rolls for the road! Heroes march on breakfast, everyone knows that.”'},
  {name:'Ivy the Herbalist',x:1680,y:1520,c:'#4a7d4f',skin:'#e8c49c',hair:'#3d5a34',hat:'leaf',prop:'herbs',line:'“Glow-shard tea for courage, moonpetal for dreams. Mind the fairy ring, dear.”'},
@@ -1348,7 +1348,11 @@ function interact(){
    say('⚔ The Sword in the Stone slides free with a sound like a struck bell. Seven lanterns lit — the blade chose its courier!',7);}
   else say(`⚔ The Sword in the Stone does not budge. An inscription reads: “For the hand that relights all seven lanterns.” (${lit.size}/7)`,5.5);
   return;}
- for(const n of NPCS)if(dist(player.x,player.y,n.x,n.y)<86){say(`${n.name}: ${(lit.size>=7&&n.line3)||(lit.size>=3&&n.line2)||n.line}`,6);return;}
+ for(const n of NPCS)if(dist(player.x,player.y,n.x,n.y)<86){
+  if(n.name.startsWith('Lyra')&&lit.size>=3&&!ribbon){ribbon=true;save();chime(1174);
+   burst(n.x,n.y-40,46,'#ff8fab',190);
+   say('💗 Lyra ties her crimson ribbon around your wrist. “For luck,” she says, not quite meeting your eyes. “And so the road knows you are spoken for.”',8);return;}
+  say(`${n.name}: ${(lit.size>=7&&n.line3)||(lit.size>=3&&n.line2)||n.line}`,6);return;}
  say('Nothing here but wind and wildflowers. Follow the gold route — or press M and plot your own.',3.4);
 }
 function swing(){if(player.swing>0||mode!=='play')return;player.swing=1;audio();
@@ -1724,6 +1728,16 @@ function render(){
   const fx=4560,fy=252;
   for(let i=0;i<3;i++)particles.push({x:fx,y:fy,vx:rr(240,420),vy:rr(-26,66),
    life:.75,t:0,color:pick(['#ffb35c','#ff8a3d','#ff6b6b','#ffd166']),r:rr(4,9)});}
+
+ // Lyra's hearts once the romance arc begins
+ {const lyra=NPCS.find(n=>n.name.startsWith('Lyra'));
+  if(lyra&&lit.size>=3&&Math.abs(lyra.x-cam.x)<1250&&Math.abs(lyra.y-cam.y)<850)
+   for(let i=0;i<5;i++){const t=(elapsed*.55+i*.2)%1,
+     hx=lyra.x+Math.sin(elapsed*2.2+i*1.7)*30,hy=lyra.y-64-t*86;
+    ctx.save();ctx.translate(hx,hy);ctx.globalAlpha=1-t;ctx.fillStyle='#ff7d9c';
+    const sc=.7+t*.5;ctx.scale(sc,sc);ctx.beginPath();
+    ctx.moveTo(0,7);ctx.bezierCurveTo(-13,-4,-7,-15,0,-7);
+    ctx.bezierCurveTo(7,-15,13,-4,0,7);ctx.fill();ctx.restore();}}
  // butterflies around the camera
  seed=555;for(let i=0;i<22;i++){const bx=cam.x+rr(-860,860)+Math.sin(elapsed*1.7+i*2.1)*36;
   const by2=cam.y+rr(-520,520)+Math.cos(elapsed*2.3+i)*26;
@@ -1880,7 +1894,8 @@ function drawWin(){
  text(ctx,'🔔  THE TIDE REMEMBERS',VW/2,VH/2-58,42,'#ffd98a','center');
  text(ctx,`Seven lanterns lit · ${shards.size} glow shards · ${kills} wisps unraveled`,VW/2,VH/2-6,20,'#ffffff','center');
  text(ctx,'Tidemere is yours to roam — sail, ride, and chase the sunset.',VW/2,VH/2+32,18,'#bfe3ea','center');
- text(ctx,'Press Enter to keep exploring',VW/2,VH/2+82,17,'#ffe9a8','center');}
+ if(ribbon)text(ctx,'💗 And somewhere in Port Saffron, a bard is singing the final verse — about you.',VW/2,VH/2+60,17,'#ffb3c6','center');
+ text(ctx,'Press Enter to keep exploring',VW/2,VH/2+(ribbon?94:82),17,'#ffe9a8','center');}
 function renderTitle(){
  if(keyart.complete&&keyart.naturalWidth){
   const s=Math.max(VW/keyart.naturalWidth,VH/keyart.naturalHeight);
