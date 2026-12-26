@@ -11,7 +11,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07141c;font-family:Ge
 "use strict";
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
 let VW=1280,VH=800,DPR=1;
-function resize(){DPR=Math.min(devicePixelRatio||1,2);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;}
+function resize(){DPR=Math.min(devicePixelRatio||1,1.5);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;}
 addEventListener('resize',resize);resize();
 // ---------- seeded rng / noise ----------
 let seed=20261226;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
@@ -1265,6 +1265,7 @@ function collide(p,r){
  for(const c of colliders){const d=dist(p.x,p.y,c.x,c.y);
   if(d<c.r+r&&d>0.01){p.x=c.x+(p.x-c.x)/d*(c.r+r);p.y=c.y+(p.y-c.y)/d*(c.r+r);}}}
 function update(dt){
+ const mag0=(keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright)?1:0;
  elapsed+=dt;timeOfDay=(timeOfDay+dt/480)%1;
  shake=Math.max(0,shake-dt*2.6);shakeX=rr(-1,1)*shake*14;shakeY=rr(-1,1)*shake*11;
  if(dashT>0)dashT-=dt;
@@ -1284,6 +1285,11 @@ function update(dt){
  for(const a of ANIMALS){a.ph+=dt*.3;const tx=a.hx+Math.sin(a.ph)*85,ty=a.hy+Math.cos(a.ph*.8)*52;
   const d=dist(a.x,a.y,tx,ty);if(d>5){a.dir=Math.atan2(ty-a.y,tx-a.x);
    const sp=a.kind==='rabbit'?95:38;a.x+=Math.cos(a.dir)*sp*dt;a.y+=Math.sin(a.dir)*sp*dt;a.walk+=dt*8;}}
+ if(mode==='play'&&rnd()<.5){const hx2=pick([3260,3380,3520,3640,3780,3980]);
+  if(Math.abs(hx2-player.x)<900)particles.push({x:hx2+rr(-6,6),y:pick([2280,2380,2480]),
+   vx:rr(6,20),vy:rr(-46,-30),life:rr(2,3.4),t:0,color:'rgba(235,240,244,.55)',r:rr(4,8)});}
+ if(mode==='play'&&mag0>0&&rnd()<.4)particles.push({x:player.x+rr(-10,10),y:player.y+24,
+  vx:rr(-16,16),vy:rr(-22,-6),life:.55,t:0,color:'rgba(220,205,170,.6)',r:rr(2,4)});
  balloon.x+=dt*26;balloon.y=2050+Math.sin(elapsed*.14)*260;
  if(balloon.x>W+240)balloon.x=-240;
  if(mode!=='play'||mapOpen)return;
@@ -1305,8 +1311,10 @@ function update(dt){
    y:boat.y-Math.sin(boat.dir)*50+rr(-10,10),vx:rr(-20,20),vy:rr(-6,20),life:.9,t:0,color:'#dff6ff',r:rr(2,4.5)});
  }else{
   const sp=(player.mode==='horse'?430:235)*(sprint?1.45:1);
+  player.vx=lerp(player.vx||0,ix*sp,1-Math.pow(.0001,dt));
+  player.vy=lerp(player.vy||0,iy*sp,1-Math.pow(.0001,dt));
   if(mag){player.dir=angLerp(player.dir,Math.atan2(iy,ix),dt*12);
-   const nx=player.x+ix*sp*dt,ny=player.y+iy*sp*dt;
+   const nx=player.x+player.vx*dt,ny=player.y+player.vy*dt;
    const blocked=(x,y)=>isWater(x,y)&&!nearRoad(x,y,34);
    if(!blocked(nx,player.y))player.x=nx;
    if(!blocked(player.x,ny))player.y=ny;
@@ -1335,7 +1343,7 @@ function update(dt){
  const reg=dist(player.x,player.y,near.x,near.y)<430?near.name:
   ({meadow:'Saffron Meadows',forest:'Pinewatch Wilds',snow:'Frostbell Heights',desert:'The Gilded Dunes',sand:'The Shining Shore',water:'The Tidemere'}[biome(player.x,player.y)]);
  if(reg!==region){region=reg;banner=reg;bannerT=3.2;}
- cam.x=lerp(cam.x,player.x,1-Math.pow(.0018,dt));
+ cam.x=lerp(cam.x,player.x+Math.cos(player.dir)*36,1-Math.pow(.004,dt));
  cam.y=lerp(cam.y,player.y,1-Math.pow(.0018,dt));
 }
 function interact(){
@@ -1834,7 +1842,7 @@ function drawHUD(){
  text(ctx,`✦  ${chapter}`,36,48,19,'#ffd98a');
  const q=questTarget();
  text(ctx,lit.size>=7?'Ring the Tide Bell at the lighthouse':`Relight the lantern at ${q.name.replace(' — ring the Tide Bell','')}`,36,76,17,'#ffffff');
- text(ctx,`Lanterns ${lit.size}/7   ·   Shards ${shards.size}/${SHARDS.length}   ·   Wisps ${kills}`,36,102,15.5,'#bfe3ea');
+ text(ctx,`Lanterns ${lit.size}/7 · Shards ${shards.size}/${SHARDS.length} · Wisps ${kills} · ${Math.round(dist(player.x,player.y,q.x,q.y)/10)}m`,36,102,15.5,'#bfe3ea');
  for(let i=0;i<7;i++){ctx.fillStyle=i<lit.size?'#ffd166':'rgba(255,255,255,.22)';
   ctx.beginPath();ctx.arc(42+i*26,122,7,0,7);ctx.fill();
   if(i<lit.size)glow(42+i*26,122,20,'rgba(255,205,90,A)',.6);}
@@ -1864,6 +1872,9 @@ function drawHUD(){
   if(dist(x,y,mx,my)>mr-8)continue;
   ctx.fillStyle=l.lantern?(lit.has(l.id)?'#ffd166':'#dfe9f2'):'#7fe0d4';
   ctx.beginPath();ctx.arc(x,y,4.6,0,7);ctx.fill();}
+ for(const dz of DANGER){const x=mx+(dz.x-cam.x)/1520*mr*2,y=my+(dz.y-cam.y)/1520*mr*2;
+  if(dist(x,y,mx,my)>mr-8)continue;ctx.fillStyle='rgba(255,80,70,.9)';
+  ctx.beginPath();ctx.arc(x,y,3.6,0,7);ctx.fill();}
  ctx.translate(mx,my);ctx.rotate(player.dir);
  ctx.fillStyle='#fff';ctx.strokeStyle='#14666e';ctx.lineWidth=2;
  ctx.beginPath();ctx.moveTo(13,0);ctx.lineTo(-8,-8);ctx.lineTo(-4,0);ctx.lineTo(-8,8);ctx.closePath();
@@ -1881,6 +1892,10 @@ function drawHUD(){
    text(ctx,'☠  THE GLOOM SOVEREIGN',VW/2,108,19,'#ff9a9a','center');
    ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(VW/2-230,118,460,10);
    ctx.fillStyle='#c0453e';ctx.fillRect(VW/2-230,118,460*clamp(boss.hp/9,0,1),10);}}
+ if(player.hp<=2&&mode==='play'){const a=.16+.12*Math.sin(elapsed*5);
+  const vg=ctx.createRadialGradient(VW/2,VH/2,VH*.32,VW/2,VH/2,VH*.78);
+  vg.addColorStop(0,'rgba(180,20,20,0)');vg.addColorStop(1,`rgba(180,20,20,${a})`);
+  ctx.fillStyle=vg;ctx.fillRect(0,0,VW,VH);}
  // banner
  if(bannerT>0){ctx.globalAlpha=clamp(bannerT,0,1);
   text(ctx,banner,VW/2,118,40,'#fff6df','center');
