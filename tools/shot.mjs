@@ -33,10 +33,9 @@ globalThis.addEventListener = () => {};
 globalThis.requestAnimationFrame = cb => { rafCb = cb; };
 globalThis.window = globalThis;
 
-globalThis.__textures = {
-  grass: await loadImage(join(root, 'game/assets/grass.webp')),
-  water: await loadImage(join(root, 'game/assets/water.webp')),
-};
+globalThis.__textures = {};
+for (const n of ['grass','water','forest','desert','snow','rock'])
+  __textures[n] = await loadImage(join(root, `game/assets/${n}.webp`));
 eval(script);
 let t = 1000;
 for (let i = 0; i < 110 && rafCb; i++) { const cb = rafCb; rafCb = null; t += 16.7; cb(t); }

@@ -53,6 +53,23 @@ relight every lantern, then ring the Tide Bell at the lighthouse.
   and a giant pearl shell by the lighthouse
 - **Animals** — deer, a fox, rabbits, sheep, camels, ducks, a goat and the
   village cat wander their home ranges
+- **Western-fantasy realms** — an **Orc War Camp** (hide huts, spiked
+  palisade, war totem, bonfire, banners, Chief Ghorza), a **Sylvan Elf
+  Enclave** (treehouses with spiral stairs and a moon gate, Elder Sylvaris),
+  a **Dwarf Deep Mine** (mountain gate, rails, gem cart, forge, Borin), a
+  **Wizard Tower** with floating runes, **Castle Tidewatch** with towers and
+  banners, a **Dragon Roost** with eggs and a gold hoard, a **Goblin Market**,
+  a **Haunted Graveyard**, a **Unicorn Glade** (the unicorn really wanders
+  there), a **Griffin Eyrie** (the griffin circles overhead), a Fairy Ring
+  and a Troll Bridge over the gorge — all labelled in-world and on the map,
+  with their peoples to talk to
+- **Mountains, rivers and gorges** — rocky ridges with snow caps, tributary
+  streams feeding the mere, two carved chasms with cliff strata and a stream
+  at the bottom (cross by the plank bridges), plus hillshade relief and
+  contour lines so the land itself rises and falls
+- **Photorealistic aerial textures** for every biome — grassland, pine
+  canopy, desert dunes, snow-rock, cliff rock and water — blended over the
+  painted world
 - **People and peril** — 6 villagers with dialogue, gloom wisps guarding the
   shrines, sword combat, hearts and stamina
 - **Collectibles** — 36 glow shards hidden across the biomes
