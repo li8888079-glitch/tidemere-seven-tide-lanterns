@@ -53,6 +53,7 @@ const dossier = {
               'mountain ridges, tributary rivers, carved gorges with bridges, hillshade relief and contour lines',
               'every NPC carries their profession tool: blacksmith hammer, ranger bow, wizard staff, knight sword and shield, bard lute, and more',
               'eight danger zones with skull warning signs, pulsing borders, map overlays and elite horned wisps',
+              'western-fantasy novel landmarks: Sword in the Stone (interactive), fire-breathing dragon, dwarf tribe, World Tree, Adventurers Guild, tavern, dungeon, lich crypt, ent, centaurs, mermaid, kraken, phoenix, moonwell, summoning circle, giant statues, troll bridge toll',
               'photorealistic aerial textures per biome: grassland, pine canopy, desert dunes, snow-rock, cliff rock, water', 'synthesized ambient audio (WebAudio, offline)',
               'localStorage save', 'deterministic seeded world'],
   },

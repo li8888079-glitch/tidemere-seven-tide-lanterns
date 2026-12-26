@@ -76,6 +76,15 @@ relight every lantern, then ring the Tide Bell at the lighthouse.
   scorched red ground, skull warning signs around the border, a pulsing red
   boundary in-world, red ☠ zones on the map, and elite horned wisps with red
   eyes guarding them
+- **Straight from a western-fantasy novel** — the **Sword in the Stone**
+  (try to pull it; it only yields once all seven lanterns burn), a
+  fire-breathing **dragon**, a **dwarf tribe** of stone round-houses around
+  the deep mine, the **World Tree**, an **Adventurers' Guild** and tavern in
+  the village, a **Dungeon of the Deep**, a **Lich Crypt**, a walking **ent**,
+  **centaurs** on the plains, a **mermaid** on her rock, a **kraken** in the
+  deep, a **phoenix** circling its perch, a **moonwell**, a **summoning
+  circle**, **giant statues** and a troll who collects stories as bridge toll
+  — every one labelled in-world and on the map
 - **Photorealistic aerial textures** for every biome — grassland, pine
   canopy, desert dunes, snow-rock, cliff rock and water — blended over the
   painted world
