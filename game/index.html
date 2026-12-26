@@ -931,19 +931,19 @@ function save(){try{localStorage.setItem('tidemere',JSON.stringify({lit:[...lit]
 const cam={x:player.x,y:player.y};
 const keys={};let mouse={x:0,y:0,down:false};
 const NPCS=[
- {name:'Mira the Net-Mender',x:3480,y:2210,c:'#c96f3f',prop:'net',line:'“Seven lanterns, courier. Light them all and the tide will remember the way home.”'},
+ {name:'Mira the Net-Mender',x:3480,y:2210,c:'#c96f3f',prop:'net',line:'“Seven lanterns, courier. Light them all and the tide will remember the way home.”',line2:'“Four lanterns! The harbor gulls are gossiping about you, courier. The Sovereign hates gossip.”',line3:'“Seven! Oh, courier — ring that bell and let every lost ship hear it.”'},
  {name:'Old Fen',x:3640,y:2360,c:'#4a7d8c',prop:'rod',line:'“Take the skiff at Tidebell Dock. She flies when the wind is kind.”'},
  {name:'Sella',x:2080,y:2240,c:'#8c6a3f',prop:'flour',line:'“The windmill sails turn on their own. I just wave back.”'},
  {name:'Ranger Wren',x:1520,y:1200,c:'#3d7040',prop:'bow',line:'“Gloom wisps nest by the shrines. Space to swing — mind your hearts.”'},
  {name:'Pip',x:3420,y:2320,c:'#b5537a',prop:'map',line:'“I plotted a route on your map! Press M. The gold dashes are yours.”'},
  {name:'Harbor Master Jun',x:3300,y:2560,c:'#33424f',prop:'spyglass',line:'“Horse for the roads, skiff for the mere, boots for everywhere else.”'},
- {name:'Chief Ghorza of the Orcs',x:720,y:2830,c:'#6e2a24',skin:'#6a9a4a',hair:'#1c1c1c',hat:'mohawk',prop:'axe',line:'“Courier! Light your lanterns, then feast with us. Orcs respect a road walked honestly.”'},
- {name:'Elder Sylvaris',x:980,y:1470,c:'#2f7a52',skin:'#f2ddc4',hair:'#e8e2d4',hat:'circlet',prop:'leafstaff',line:'“The elfwood remembers every lantern, child. Walk softly; the trees are listening.”'},
- {name:'Borin Deepdelver',x:1180,y:1000,c:'#5a4a6e',skin:'#e0a878',hair:'#8a4a24',hat:'beard',prop:'pick',line:'“Dwarf work, that lighthouse. Ring the bell true and the mountain will answer.”'},
- {name:'Wizard Corvin',x:2650,y:2820,c:'#5a3d9e',skin:'#e8c49c',hair:'#d9d9d9',hat:'wizard',prop:'staff',line:'“Seven lanterns, seven verses of the old tide-song. I have the eighth. It is a secret.”'},
- {name:'Ser Branna, Castle Tidewatch',x:3990,y:2620,c:'#3d5a8c',skin:'#c98a5e',hair:'#2c1c10',hat:'helm',prop:'swordshield',line:'“Castle Tidewatch keeps the coast road. Your gold route is safe under our banners.”'},
+ {name:'Chief Ghorza of the Orcs',x:720,y:2830,c:'#6e2a24',skin:'#6a9a4a',hair:'#1c1c1c',hat:'mohawk',prop:'axe',line:'“Courier! Light your lanterns, then feast with us. Orcs respect a road walked honestly.”',line2:'“Orc drums beat for you now, courier. The Sovereign took our winter road — take it back!”',line3:'“SEVEN! Tonight the orc camp feasts, and the first cup is yours!”'},
+ {name:'Elder Sylvaris',x:980,y:1470,c:'#2f7a52',skin:'#f2ddc4',hair:'#e8e2d4',hat:'circlet',prop:'leafstaff',line:'“The elfwood remembers every lantern, child. Walk softly; the trees are listening.”',line2:'“The World Tree leans toward your light now. Even the ent has started humming.”',line3:'“The elfwood bows to the lantern-courier. The dark is only a story we tell children now.”'},
+ {name:'Borin Deepdelver',x:1180,y:1000,c:'#5a4a6e',skin:'#e0a878',hair:'#8a4a24',hat:'beard',prop:'pick',line:'“Dwarf work, that lighthouse. Ring the bell true and the mountain will answer.”',line2:'“Dwarf-forged, those lantern frames. Knew they would outlast the Gloom. Knew it.”',line3:'“Ring it loud, courier. The mountain wants to hear its own work sing.”'},
+ {name:'Wizard Corvin',x:2650,y:2820,c:'#5a3d9e',skin:'#e8c49c',hair:'#d9d9d9',hat:'wizard',prop:'staff',line:'“Seven lanterns, seven verses of the old tide-song. I have the eighth. It is a secret.”',line2:'“The eighth verse? It is your name, courier. It always was. Do not tell the Sovereign.”',line3:'“Ring the bell, and I shall finally finish the song. Eight verses. No encore.”'},
+ {name:'Ser Branna, Castle Tidewatch',x:3990,y:2620,c:'#3d5a8c',skin:'#c98a5e',hair:'#2c1c10',hat:'helm',prop:'swordshield',line:'“Castle Tidewatch keeps the coast road. Your gold route is safe under our banners.”',line2:'“Castle Tidewatch rides with you in spirit, courier. The coast road is yours.”',line3:'“The banners of Tidewatch salute you. Ring the bell — we will answer with every horn we have.”'},
  {name:'Haldor the Blacksmith',x:3720,y:2180,c:'#4a3a34',skin:'#d99a68',hair:'#2c1c10',hat:'bandana',prop:'hammer',line:'“Mind the sparks, courier. A lantern frame forged true never rattles in the wind.”'},
- {name:'Lyra the Bard',x:3520,y:2400,c:'#7a3d8c',skin:'#e8b48c',hair:'#c96f3f',hat:'feather',prop:'lute',line:'“I am writing your ballad already. Verse three is mostly dragon. Artistic license.”'},
+ {name:'Lyra the Bard',x:3520,y:2400,c:'#7a3d8c',skin:'#e8b48c',hair:'#c96f3f',hat:'feather',prop:'lute',line:'“I am writing your ballad already. Verse three is mostly dragon. Artistic license.”',line2:'“Verse three is done: the courier, the dragon, a very rude kraken. The tavern loves it.”',line3:'“Final verse written. When that bell rings, all Tidemere will sing your name.”'},
  {name:'Tomas the Farmer',x:2240,y:1980,c:'#8c7a3f',skin:'#c98a5e',hair:'#5a4630',hat:'straw',prop:'hoe',line:'“Sunflowers follow the lanterns now, not the sun. Strangest harvest of my life.”'},
  {name:'Berta the Baker',x:3380,y:2160,c:'#c98a5e',skin:'#e8b48c',hair:'#8a5a34',hat:'chef',prop:'tray',line:'“Hot rolls for the road! Heroes march on breakfast, everyone knows that.”'},
  {name:'Ivy the Herbalist',x:1680,y:1520,c:'#4a7d4f',skin:'#e8c49c',hair:'#3d5a34',hat:'leaf',prop:'herbs',line:'“Glow-shard tea for courage, moonpetal for dreams. Mind the fairy ring, dear.”'},
@@ -1331,7 +1331,9 @@ function interact(){
    if(!lit.has(l.id)){lit.add(l.id);chime(660);burst(l.x+86,l.y-10,60,'#ffd98a',210);
     save();
     say(lit.size>=7?'The seventh lantern flares! Every beam bends toward the Lantern Lighthouse. Ring the Tide Bell!':
-     `Tide Lantern lit at ${l.name} — ${lit.size} of 7. A beam of gold stitches the sky.`,5.5);
+     `Tide Lantern lit at ${l.name} — ${lit.size} of 7. `+(lit.size===3?'Chapter II — the wild roads open, and the Gloom Sovereign notices you.':
+      lit.size===6?'Chapter III — one lantern remains. Somewhere below, the Sovereign stirs.':
+      'A beam of gold stitches the sky, and the wisps recoil.'),6);
     return;}
    if(l.id==='lighthouse'&&lit.size>=7&&!won){won=true;chime(523);setTimeout(()=>chime(784),220);
     burst(4280,1590,160,'#ffe9a8',320);
@@ -1346,7 +1348,7 @@ function interact(){
    say('⚔ The Sword in the Stone slides free with a sound like a struck bell. Seven lanterns lit — the blade chose its courier!',7);}
   else say(`⚔ The Sword in the Stone does not budge. An inscription reads: “For the hand that relights all seven lanterns.” (${lit.size}/7)`,5.5);
   return;}
- for(const n of NPCS)if(dist(player.x,player.y,n.x,n.y)<86){say(`${n.name}: ${n.line}`,5.5);return;}
+ for(const n of NPCS)if(dist(player.x,player.y,n.x,n.y)<86){say(`${n.name}: ${(lit.size>=7&&n.line3)||(lit.size>=3&&n.line2)||n.line}`,6);return;}
  say('Nothing here but wind and wildflowers. Follow the gold route — or press M and plot your own.',3.4);
 }
 function swing(){if(player.swing>0||mode!=='play')return;player.swing=1;audio();
@@ -1768,7 +1770,9 @@ function render(){
 function drawHUD(){
  // quest panel
  panel(ctx,18,18,348,118);
- text(ctx,'✦  THE SEVEN TIDE LANTERNS',36,48,19,'#ffd98a');
+ const chapter=lit.size>=7?'FINALE — THE TIDE BELL':lit.size>=6?'CHAPTER III — THE SOVEREIGN STIRS':
+  lit.size>=3?'CHAPTER II — THE WILD ROADS':'CHAPTER I — EMBERS';
+ text(ctx,`✦  ${chapter}`,36,48,19,'#ffd98a');
  const q=questTarget();
  text(ctx,lit.size>=7?'Ring the Tide Bell at the lighthouse':`Relight the lantern at ${q.name.replace(' — ring the Tide Bell','')}`,36,76,17,'#ffffff');
  text(ctx,`Lanterns ${lit.size}/7   ·   Shards ${shards.size}/${SHARDS.length}   ·   Wisps ${kills}`,36,102,15.5,'#bfe3ea');
@@ -1889,11 +1893,19 @@ function renderTitle(){
  ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);
  text(ctx,'T I D E M E R E',VW/2,VH*.60,76,'#fff6df','center');
  text(ctx,'—  The Seven Tide Lanterns  —',VW/2,VH*.60+44,26,'#ffd98a','center');
- text(ctx,'An open world of harbor villages, pine wilds, singing crystals, gilded dunes and a snow-crowned observatory.',
+ text(ctx,'When the Gloom Sovereign snuffed out the seven Tide Lanterns, the sea forgot the way home —',
+  VW/2,VH*.60+82,17.5,'#e8f4f6','center');
+ text(ctx,'and the peoples of Tidemere — human, elf, dwarf and orc — scattered into the dark.',
+  VW/2,VH*.60+108,17.5,'#e8f4f6','center');
+ text(ctx,'You are the last lantern-courier. Cross the wilds on foot, on horseback, or under sail;',
+  VW/2,VH*.60+134,17.5,'#ffe9c9','center');
+ text(ctx,'relight every lantern, earn the Sword in the Stone, and ring the Tide Bell.',
+  VW/2,VH*.60+160,17.5,'#ffe9c9','center');
+ if(false)text(ctx,'An open world of harbor villages, pine wilds, singing crystals, gilded dunes and a snow-crowned observatory.',
   VW/2,VH*.60+82,17.5,'#e8f4f6','center');
  text(ctx,'Cross it on foot, on horseback, or under sail. Relight the seven lanterns. Ring the Tide Bell.',
   VW/2,VH*.60+108,17.5,'#e8f4f6','center');
- const pulse=1+Math.sin(elapsed*3)*.03;ctx.save();ctx.translate(VW/2,VH*.60+168);ctx.scale(pulse,pulse);
+ const pulse=1+Math.sin(elapsed*3)*.03;ctx.save();ctx.translate(VW/2,VH*.60+222);ctx.scale(pulse,pulse);
  panel(ctx,-190,-30,380,60,.82);
  text(ctx,'▶   BEGIN THE JOURNEY',0,9,24,'#ffe9a8','center');ctx.restore();
  text(ctx,'WASD move · E interact / mount / sail · Space sword · M map & route · Enter to start',
