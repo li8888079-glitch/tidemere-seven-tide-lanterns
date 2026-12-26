@@ -67,6 +67,15 @@ relight every lantern, then ring the Tide Bell at the lighthouse.
   streams feeding the mere, two carved chasms with cliff strata and a stream
   at the bottom (cross by the plank bridges), plus hillshade relief and
   contour lines so the land itself rises and falls
+- **Every character shows their profession** — the blacksmith swings his
+  hammer, the ranger and elf elder carry bows and quivers, the wizard's staff
+  glows, the knight bears sword and shield, the bard strums a lute, plus a
+  net-mender, fisherman, miller, farmer, baker, herbalist, priest, goblin
+  trader and more, each with their tool in hand
+- **Danger zones** — eight marked regions (Dragon Roost is EXTREME) with
+  scorched red ground, skull warning signs around the border, a pulsing red
+  boundary in-world, red ☠ zones on the map, and elite horned wisps with red
+  eyes guarding them
 - **Photorealistic aerial textures** for every biome — grassland, pine
   canopy, desert dunes, snow-rock, cliff rock and water — blended over the
   painted world

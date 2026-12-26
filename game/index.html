@@ -50,6 +50,16 @@ const POIS=[
  {name:'Griffin Eyrie',x:520,y:1180,icon:'♤'},
  {name:'Fairy Ring',x:1520,y:1400,icon:'❀'},
 ];
+const DANGER=[
+ {name:'Dragon Roost — EXTREME',x:4380,y:380,r:330,level:3},
+ {name:'Haunted Graveyard',x:720,y:2050,r:300,level:2},
+ {name:'Orc Territory',x:720,y:2720,r:380,level:2},
+ {name:'Crystal Wisp Nest',x:2320,y:640,r:320,level:2},
+ {name:'Griffin Crags',x:520,y:1180,r:280,level:2},
+ {name:'Gorge Depths',x:1430,y:2280,r:300,level:1},
+ {name:'Dune Shrine Guardians',x:3980,y:620,r:300,level:1},
+ {name:'Frostbell Heights',x:780,y:560,r:320,level:1},
+];
 const TRIB=[
  [[980,700],[1250,980],[1520,1120],[1900,1280],[2400,1420],[2920,1480]],
  [[2320,640],[2100,980],[2080,1400],[2350,1750],[2780,2020],[3120,2380]],
@@ -673,6 +683,25 @@ function buildTerrain(){
   g.beginPath();g.ellipse(ex,ey,17,23,0,0,7);g.fill();
   g.fillStyle='#c9a84c';for(let i=0;i<5;i++){g.beginPath();
    g.arc(ex+rr(-10,10),ey+rr(-14,14),2.6,0,7);g.fill();}}
+
+ // DANGER ZONES: scorched ground tint + skull warning signs
+ for(const dz of DANGER){
+  const grd=g.createRadialGradient(dz.x,dz.y,dz.r*.25,dz.x,dz.y,dz.r);
+  grd.addColorStop(0,'rgba(150,30,30,.30)');grd.addColorStop(.78,'rgba(150,30,30,.16)');
+  grd.addColorStop(1,'rgba(150,30,30,0)');
+  g.fillStyle=grd;g.beginPath();g.ellipse(dz.x,dz.y,dz.r,dz.r*.8,0,0,7);g.fill();
+  for(let i=0;i<7;i++){const a=i/7*6.28+.4,x=dz.x+Math.cos(a)*dz.r*.96,y=dz.y+Math.sin(a)*dz.r*.77;
+   if(isWater(x,y))continue;
+   g.fillStyle='rgba(30,20,14,.4)';g.beginPath();g.ellipse(x+5,y+26,20,6,0,0,7);g.fill();
+   g.fillStyle='#6e4e2e';g.fillRect(x-4,y-16,8,44);
+   g.fillStyle='#8c2a24';g.beginPath();g.moveTo(x-27,y-46);g.lineTo(x+27,y-46);
+   g.lineTo(x+27,y-12);g.lineTo(x-27,y-12);g.closePath();g.fill();
+   g.strokeStyle='#f2ead8';g.lineWidth=3;g.strokeRect(x-27,y-46,54,34);
+   g.fillStyle='#f6f1e6';g.beginPath();g.arc(x,y-32,10,0,7);g.fill();
+   g.fillRect(x-6,y-26,12,7);
+   g.fillStyle='#8c2a24';g.beginPath();g.arc(x-4,y-33,2.6,0,7);g.arc(x+4,y-33,2.6,0,7);g.fill();
+   g.strokeStyle='#f6f1e6';g.lineWidth=3.4;g.beginPath();
+   g.moveTo(x-13,y-16);g.lineTo(x+13,y-8);g.moveTo(x+13,y-16);g.lineTo(x-13,y-8);g.stroke();}}
  // vignette baked edges
  const vg=g.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,W*.62);
  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(8,24,30,.5)');g.fillStyle=vg;g.fillRect(0,0,W,H);
@@ -753,23 +782,31 @@ function save(){try{localStorage.setItem('tidemere',JSON.stringify({lit:[...lit]
 const cam={x:player.x,y:player.y};
 const keys={};let mouse={x:0,y:0,down:false};
 const NPCS=[
- {name:'Mira the Net-Mender',x:3480,y:2210,c:'#c96f3f',line:'“Seven lanterns, courier. Light them all and the tide will remember the way home.”'},
- {name:'Old Fen',x:3640,y:2360,c:'#4a7d8c',line:'“Take the skiff at Tidebell Dock. She flies when the wind is kind.”'},
- {name:'Sella',x:2080,y:2240,c:'#8c6a3f',line:'“The windmill sails turn on their own. I just wave back.”'},
- {name:'Ranger Wren',x:1520,y:1200,c:'#3d7040',line:'“Gloom wisps nest by the shrines. Space to swing — mind your hearts.”'},
- {name:'Pip',x:3420,y:2320,c:'#b5537a',line:'“I plotted a route on your map! Press M. The gold dashes are yours.”'},
- {name:'Harbor Master Jun',x:3300,y:2560,c:'#33424f',line:'“Horse for the roads, skiff for the mere, boots for everywhere else.”'},
- {name:'Chief Ghorza of the Orcs',x:720,y:2830,c:'#6e2a24',skin:'#6a9a4a',hair:'#1c1c1c',hat:'mohawk',line:'“Courier! Light your lanterns, then feast with us. Orcs respect a road walked honestly.”'},
- {name:'Elder Sylvaris',x:980,y:1470,c:'#2f7a52',skin:'#f2ddc4',hair:'#e8e2d4',hat:'circlet',line:'“The elfwood remembers every lantern, child. Walk softly; the trees are listening.”'},
- {name:'Borin Deepdelver',x:1180,y:1000,c:'#5a4a6e',skin:'#e0a878',hair:'#8a4a24',hat:'beard',line:'“Dwarf work, that lighthouse. Ring the bell true and the mountain will answer.”'},
- {name:'Wizard Corvin',x:2650,y:2820,c:'#5a3d9e',skin:'#e8c49c',hair:'#d9d9d9',hat:'wizard',line:'“Seven lanterns, seven verses of the old tide-song. I have the eighth. It is a secret.”'},
- {name:'Ser Branna, Castle Tidewatch',x:3990,y:2620,c:'#3d5a8c',skin:'#c98a5e',hair:'#2c1c10',hat:'helm',line:'“Castle Tidewatch keeps the coast road. Your gold route is safe under our banners.”'},
- {name:'Snag the Goblin Trader',x:2980,y:2300,c:'#7a9a3e',skin:'#8ab85a',hair:'#3a2a1a',hat:'ears',line:'“Shiny shards! Snag trades fair — mostly. No refunds, no take-backs, all sales final!”'},
+ {name:'Mira the Net-Mender',x:3480,y:2210,c:'#c96f3f',prop:'net',line:'“Seven lanterns, courier. Light them all and the tide will remember the way home.”'},
+ {name:'Old Fen',x:3640,y:2360,c:'#4a7d8c',prop:'rod',line:'“Take the skiff at Tidebell Dock. She flies when the wind is kind.”'},
+ {name:'Sella',x:2080,y:2240,c:'#8c6a3f',prop:'flour',line:'“The windmill sails turn on their own. I just wave back.”'},
+ {name:'Ranger Wren',x:1520,y:1200,c:'#3d7040',prop:'bow',line:'“Gloom wisps nest by the shrines. Space to swing — mind your hearts.”'},
+ {name:'Pip',x:3420,y:2320,c:'#b5537a',prop:'map',line:'“I plotted a route on your map! Press M. The gold dashes are yours.”'},
+ {name:'Harbor Master Jun',x:3300,y:2560,c:'#33424f',prop:'spyglass',line:'“Horse for the roads, skiff for the mere, boots for everywhere else.”'},
+ {name:'Chief Ghorza of the Orcs',x:720,y:2830,c:'#6e2a24',skin:'#6a9a4a',hair:'#1c1c1c',hat:'mohawk',prop:'axe',line:'“Courier! Light your lanterns, then feast with us. Orcs respect a road walked honestly.”'},
+ {name:'Elder Sylvaris',x:980,y:1470,c:'#2f7a52',skin:'#f2ddc4',hair:'#e8e2d4',hat:'circlet',prop:'leafstaff',line:'“The elfwood remembers every lantern, child. Walk softly; the trees are listening.”'},
+ {name:'Borin Deepdelver',x:1180,y:1000,c:'#5a4a6e',skin:'#e0a878',hair:'#8a4a24',hat:'beard',prop:'pick',line:'“Dwarf work, that lighthouse. Ring the bell true and the mountain will answer.”'},
+ {name:'Wizard Corvin',x:2650,y:2820,c:'#5a3d9e',skin:'#e8c49c',hair:'#d9d9d9',hat:'wizard',prop:'staff',line:'“Seven lanterns, seven verses of the old tide-song. I have the eighth. It is a secret.”'},
+ {name:'Ser Branna, Castle Tidewatch',x:3990,y:2620,c:'#3d5a8c',skin:'#c98a5e',hair:'#2c1c10',hat:'helm',prop:'swordshield',line:'“Castle Tidewatch keeps the coast road. Your gold route is safe under our banners.”'},
+ {name:'Haldor the Blacksmith',x:3720,y:2180,c:'#4a3a34',skin:'#d99a68',hair:'#2c1c10',hat:'bandana',prop:'hammer',line:'“Mind the sparks, courier. A lantern frame forged true never rattles in the wind.”'},
+ {name:'Lyra the Bard',x:3520,y:2400,c:'#7a3d8c',skin:'#e8b48c',hair:'#c96f3f',hat:'feather',prop:'lute',line:'“I am writing your ballad already. Verse three is mostly dragon. Artistic license.”'},
+ {name:'Tomas the Farmer',x:2240,y:1980,c:'#8c7a3f',skin:'#c98a5e',hair:'#5a4630',hat:'straw',prop:'hoe',line:'“Sunflowers follow the lanterns now, not the sun. Strangest harvest of my life.”'},
+ {name:'Berta the Baker',x:3380,y:2160,c:'#c98a5e',skin:'#e8b48c',hair:'#8a5a34',hat:'chef',prop:'tray',line:'“Hot rolls for the road! Heroes march on breakfast, everyone knows that.”'},
+ {name:'Ivy the Herbalist',x:1680,y:1520,c:'#4a7d4f',skin:'#e8c49c',hair:'#3d5a34',hat:'leaf',prop:'herbs',line:'“Glow-shard tea for courage, moonpetal for dreams. Mind the fairy ring, dear.”'},
+ {name:'Father Anselm',x:3900,y:2620,c:'#e8e2d4',skin:'#e0a878',hair:'#d9d9d9',hat:'mitre',prop:'censer',line:'“The castle chapel bell answers the Tide Bell. Some mornings they harmonize.”'},
+ {name:'Snag the Goblin Trader',x:2980,y:2300,c:'#7a9a3e',skin:'#8ab85a',hair:'#3a2a1a',hat:'ears',prop:'coins',line:'“Shiny shards! Snag trades fair — mostly. No refunds, no take-backs, all sales final!”'},
 ];
 NPCS.forEach((n,i)=>{n.hx=n.x;n.hy=n.y;n.ph=i*1.7;n.dir=0;n.walk=0;});
 const WISPS=[];
 for(const l of LANDMARKS.filter(l=>l.lantern))for(let i=0;i<2;i++)
  WISPS.push({x:l.x+rr(-190,190),y:l.y+rr(-140,190),hp:2,ph:rr(0,6),dead:false,vx:0,vy:0});
+for(const dz of DANGER)for(let i=0;i<dz.level+1;i++){const a=rr(0,6.28),r=rr(60,dz.r*.72);
+ WISPS.push({x:dz.x+Math.cos(a)*r,y:dz.y+Math.sin(a)*r*.8,hp:2+dz.level,ph:rr(0,6),dead:false,vx:0,vy:0,elite:dz.level>=2});}
 const SHARDS=[];seed=777;
 for(let i=0;i<36;i++){let x,y;do{x=rr(200,W-200);y=rr(200,H-200);}while(isWater(x,y));
  SHARDS.push({id:i,x,y,ph:rr(0,6)});}
@@ -899,6 +936,8 @@ function drawBoat(x,y,dir,moving){
  ctx.restore();}
 function drawWisp(w){
  const bobY=Math.sin(elapsed*3+w.ph)*7;
+ if(w.elite){ctx.save();ctx.translate(w.x,w.y+bobY);ctx.scale(1.45,1.45);ctx.translate(-w.x,-(w.y+bobY));
+  glow(w.x,w.y+bobY,86,'rgba(255,70,70,A)',.4);}
  glow(w.x,w.y+bobY,64,'rgba(150,90,255,A)',.4);
  ctx.fillStyle='rgba(15,25,20,.3)';ctx.beginPath();ctx.ellipse(w.x,w.y+26,20,6,0,0,7);ctx.fill();
  const grd=ctx.createRadialGradient(w.x-6,w.y-16+bobY,4,w.x,w.y+bobY,34);
@@ -910,7 +949,11 @@ function drawWisp(w){
  for(let i=0;i<4;i++)ctx.quadraticCurveTo(w.x+18-i*12,w.y+26+bobY+Math.sin(elapsed*7+w.ph+i)*5,w.x+12-i*12,w.y+14+bobY);
  ctx.closePath();ctx.fill();
  ctx.fillStyle='#e6ccff';ctx.beginPath();ctx.arc(w.x-8,w.y-8+bobY,4,0,7);ctx.arc(w.x+8,w.y-8+bobY,4,0,7);ctx.fill();
- ctx.fillStyle='#1c1030';ctx.beginPath();ctx.arc(w.x-8,w.y-8+bobY,1.8,0,7);ctx.arc(w.x+8,w.y-8+bobY,1.8,0,7);ctx.fill();}
+ ctx.fillStyle=w.elite?'#ff4444':'#1c1030';ctx.beginPath();ctx.arc(w.x-8,w.y-8+bobY,w.elite?2.6:1.8,0,7);ctx.arc(w.x+8,w.y-8+bobY,w.elite?2.6:1.8,0,7);ctx.fill();
+ if(w.elite){ctx.strokeStyle='#e8dcc2';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();
+  ctx.moveTo(w.x-16,w.y-24+bobY);ctx.quadraticCurveTo(w.x-30,w.y-42+bobY,w.x-24,w.y-52+bobY);
+  ctx.moveTo(w.x+16,w.y-24+bobY);ctx.quadraticCurveTo(w.x+30,w.y-42+bobY,w.x+24,w.y-52+bobY);ctx.stroke();
+  ctx.restore();}}
 
 function drawAnimal(a){
  const flip=Math.cos(a.dir)<0?-1:1,bob=a.kind==='rabbit'?Math.abs(Math.sin(a.walk*1.6))*9:Math.abs(Math.sin(a.walk))*.8;
@@ -1197,6 +1240,97 @@ function render(){
  const ents=[];
  for(const n of NPCS)ents.push({y:n.y,f:()=>{drawCharacter(n.x,n.y,n.dir,n.walk,n.c,n.skin||'#e8b48c',n.hair||'#3a2a1a',n.hat==='beard'?.88:1.02);
   const hx=n.x,hy=n.y-52;
+  {const px=n.x+26,py=n.y-14,bob=Math.sin(elapsed*2.6+n.ph*9)*2.4;
+   ctx.save();ctx.translate(px,py+bob*.4);ctx.lineCap='round';
+   const P=n.prop;
+   if(P==='hammer'){const sw=Math.sin(elapsed*3.4+n.ph*9)*.5;ctx.rotate(-.5+sw);
+    ctx.strokeStyle='#8a6540';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(0,14);ctx.lineTo(0,-26);ctx.stroke();
+    ctx.fillStyle='#5a6068';ctx.fillRect(-15,-42,30,17);ctx.fillStyle='#8d949c';ctx.fillRect(-15,-42,30,6);}
+   else if(P==='bow'||P==='leafstaff'){ctx.strokeStyle='#6e4e2e';ctx.lineWidth=5;
+    ctx.beginPath();ctx.arc(-4,-14,34,-1.15,1.15);ctx.stroke();
+    ctx.strokeStyle='#f2ead8';ctx.lineWidth=2;ctx.beginPath();
+    ctx.moveTo(9,-45);ctx.lineTo(9,17);ctx.stroke();
+    ctx.strokeStyle='#c9a84c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(9,-14);ctx.lineTo(38,-14);ctx.stroke();
+    ctx.fillStyle='#e8e2da';ctx.beginPath();ctx.moveTo(38,-14);ctx.lineTo(30,-19);ctx.lineTo(30,-9);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#8a6540';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-30,-34);ctx.lineTo(-22,10);ctx.stroke();
+    ctx.strokeStyle='#f2ead8';ctx.lineWidth=2.6;for(let i=0;i<3;i++){ctx.beginPath();
+     ctx.moveTo(-29+i*3,-36);ctx.lineTo(-34+i*3,-46);ctx.stroke();}}
+   else if(P==='staff'){ctx.strokeStyle='#5a4630';ctx.lineWidth=6;
+    ctx.beginPath();ctx.moveTo(0,26);ctx.lineTo(0,-52);ctx.stroke();
+    glow(0,-62,34,'rgba(170,140,255,A)',.55);
+    ctx.fillStyle='#c39bff';ctx.beginPath();ctx.arc(0,-62,11,0,7);ctx.fill();
+    ctx.fillStyle='#efe6ff';ctx.beginPath();ctx.arc(-4,-66,4,0,7);ctx.fill();
+    ctx.strokeStyle='#c9a84c';ctx.lineWidth=3.4;ctx.beginPath();ctx.arc(0,-62,15,.6,5.2);ctx.stroke();}
+   else if(P==='axe'){ctx.rotate(-.35);ctx.strokeStyle='#6e4e2e';ctx.lineWidth=7;
+    ctx.beginPath();ctx.moveTo(0,24);ctx.lineTo(0,-34);ctx.stroke();
+    ctx.fillStyle='#8d949c';ctx.beginPath();ctx.moveTo(0,-40);ctx.quadraticCurveTo(34,-38,36,-12);
+    ctx.quadraticCurveTo(18,-18,0,-16);ctx.closePath();ctx.fill();}
+   else if(P==='pick'){ctx.rotate(.4);ctx.strokeStyle='#8a6540';ctx.lineWidth=6;
+    ctx.beginPath();ctx.moveTo(0,22);ctx.lineTo(0,-30);ctx.stroke();
+    ctx.strokeStyle='#7d8a96';ctx.lineWidth=7;ctx.beginPath();
+    ctx.moveTo(-30,-22);ctx.quadraticCurveTo(0,-44,30,-22);ctx.stroke();}
+   else if(P==='swordshield'){ctx.fillStyle='#3d5a8c';ctx.beginPath();
+    ctx.moveTo(-44,-30);ctx.lineTo(-14,-30);ctx.lineTo(-14,2);
+    ctx.quadraticCurveTo(-29,18,-44,2);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#c9a84c';ctx.lineWidth=3.4;ctx.stroke();
+    ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(-29,-14,6.5,0,7);ctx.fill();
+    ctx.rotate(-.7);ctx.fillStyle='#dfe6ee';ctx.beginPath();ctx.moveTo(-3,-16);
+    ctx.lineTo(0,-56);ctx.lineTo(3,-16);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#c9a84c';ctx.fillRect(-11,-17,22,5);
+    ctx.strokeStyle='#5a4630';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,-14);ctx.lineTo(0,2);ctx.stroke();}
+   else if(P==='lute'){ctx.rotate(-.5);ctx.fillStyle='#b07a45';
+    ctx.beginPath();ctx.ellipse(0,6,17,21,0,0,7);ctx.fill();
+    ctx.fillStyle='#8a5a34';ctx.beginPath();ctx.arc(0,2,7,0,7);ctx.fill();
+    ctx.strokeStyle='#6e4e2e';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(0,-42);ctx.stroke();
+    ctx.strokeStyle='#f2ead8';ctx.lineWidth=1.6;for(const dx of[-3,0,3]){ctx.beginPath();
+     ctx.moveTo(dx,-40);ctx.lineTo(dx,20);ctx.stroke();}
+    ctx.fillStyle='#ffd166';ctx.font='15px Georgia';ctx.fillText('♪',16,-26+Math.sin(elapsed*3+n.ph)*4);}
+   else if(P==='rod'){ctx.rotate(-.9);ctx.strokeStyle='#8a6540';ctx.lineWidth=4;
+    ctx.beginPath();ctx.moveTo(0,18);ctx.quadraticCurveTo(6,-40,20,-72);ctx.stroke();
+    ctx.strokeStyle='rgba(240,248,255,.85)';ctx.lineWidth=1.6;ctx.beginPath();
+    ctx.moveTo(20,-72);ctx.lineTo(20,-24);ctx.stroke();
+    ctx.fillStyle='#ff6b6b';ctx.beginPath();ctx.arc(20,-22,4.4,0,7);ctx.fill();}
+   else if(P==='net'){ctx.strokeStyle='rgba(230,220,190,.9)';ctx.lineWidth=2;
+    for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(-6,-38+i*13);
+     ctx.quadraticCurveTo(20,-30+i*13,34,-38+i*13);ctx.stroke();
+     ctx.beginPath();ctx.moveTo(-4+i*10,-40);ctx.lineTo(-4+i*10,12);ctx.stroke();}
+    ctx.strokeStyle='#6e4e2e';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-8,-42);ctx.lineTo(-8,16);ctx.stroke();}
+   else if(P==='flour'){ctx.fillStyle='#e8dcc2';ctx.beginPath();ctx.ellipse(4,-4,19,24,0,0,7);ctx.fill();
+    ctx.fillStyle='#c9b48a';ctx.fillRect(-12,-30,32,9);
+    ctx.fillStyle='#8c6a3f';ctx.font='bold 13px Georgia';ctx.textAlign='center';ctx.fillText('~',4,2);}
+   else if(P==='map'){ctx.rotate(-.14);ctx.fillStyle='#f3e6c8';ctx.fillRect(-4,-36,42,32);
+    ctx.strokeStyle='#c9a84c';ctx.lineWidth=2.6;ctx.strokeRect(-4,-36,42,32);
+    ctx.strokeStyle='#c0453e';ctx.setLineDash([4,3]);ctx.beginPath();
+    ctx.moveTo(2,-10);ctx.quadraticCurveTo(16,-28,30,-14);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#c0453e';ctx.font='bold 14px Georgia';ctx.fillText('×',28,-16);}
+   else if(P==='spyglass'){ctx.rotate(-.8);ctx.fillStyle='#c9a84c';
+    ctx.fillRect(-5,-46,10,40);ctx.fillStyle='#8c6a1f';ctx.fillRect(-7,-50,14,8);
+    ctx.fillStyle='#bfe8f2';ctx.beginPath();ctx.arc(0,-52,5,0,7);ctx.fill();}
+   else if(P==='coins'){ctx.fillStyle='#8a6a45';ctx.beginPath();ctx.ellipse(2,-2,17,19,0,0,7);ctx.fill();
+    ctx.fillStyle='#6e4e2e';ctx.fillRect(-7,-26,18,8);
+    ctx.fillStyle='#ffd166';ctx.font='bold 16px Georgia';ctx.textAlign='center';ctx.fillText('$',2,4);
+    for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(-16+i*4,-30-i*7+Math.sin(elapsed*4+i)*2.4,4.6,0,7);ctx.fill();}}
+   else if(P==='hoe'){ctx.rotate(.55);ctx.strokeStyle='#8a6540';ctx.lineWidth=5.4;
+    ctx.beginPath();ctx.moveTo(0,24);ctx.lineTo(0,-40);ctx.stroke();
+    ctx.fillStyle='#7d8a96';ctx.beginPath();ctx.moveTo(0,-40);ctx.lineTo(24,-34);
+    ctx.lineTo(22,-22);ctx.lineTo(0,-28);ctx.closePath();ctx.fill();}
+   else if(P==='tray'){ctx.fillStyle='#c9ccd4';ctx.beginPath();ctx.ellipse(4,-22,27,7,0,0,7);ctx.fill();
+    for(const[dx,dy]of[[-12,-30],[4,-34],[18,-29]]){ctx.fillStyle='#e0a35e';
+     ctx.beginPath();ctx.ellipse(dx,dy,11,7.4,0,0,7);ctx.fill();
+     ctx.strokeStyle='#b07a45';ctx.lineWidth=2;ctx.beginPath();
+     ctx.moveTo(dx-5,dy-4);ctx.lineTo(dx+5,dy+3);ctx.stroke();}}
+   else if(P==='herbs'){ctx.strokeStyle='#3d7a4a';ctx.lineWidth=4;
+    for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(0,14);
+     ctx.quadraticCurveTo(i*7,-16,i*10,-38-Math.abs(i)*-4);ctx.stroke();
+     ctx.fillStyle=pick2(i);ctx.beginPath();ctx.arc(i*10,-40+Math.abs(i)*4,5.4,0,7);ctx.fill();}
+    function pick2(i){return['#ff8fab','#c39bff','#ffd166','#7fe0d4','#f7c8d8'][i+2];}}
+   else if(P==='censer'){const sw=Math.sin(elapsed*2.2+n.ph*9)*9;
+    ctx.strokeStyle='#c9a84c';ctx.lineWidth=2.6;ctx.beginPath();
+    ctx.moveTo(0,-34);ctx.lineTo(sw,-2);ctx.stroke();
+    ctx.fillStyle='#c9a84c';ctx.beginPath();ctx.ellipse(sw,4,11,9,0,0,7);ctx.fill();
+    ctx.fillStyle='rgba(220,220,235,.75)';for(let i=0;i<3;i++){ctx.beginPath();
+     ctx.arc(sw+Math.sin(elapsed*2+i*2)*5,-12-i*11,4.6+i*1.8,0,7);ctx.fill();}}
+   ctx.restore();}
   if(n.hat==='wizard'){ctx.fillStyle='#5a3d9e';ctx.beginPath();ctx.moveTo(hx-19,hy+4);
    ctx.quadraticCurveTo(hx+2,hy-44,hx+22,hy-52);ctx.quadraticCurveTo(hx+12,hy-20,hx+19,hy+4);ctx.closePath();ctx.fill();
    ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(hx+4,hy-24,3.4,0,7);ctx.arc(hx-6,hy-10,2.6,0,7);ctx.fill();
@@ -1218,6 +1352,21 @@ function render(){
   else if(n.hat==='helm'){ctx.fillStyle='#b8bcc4';ctx.beginPath();ctx.arc(hx,hy+4,15,Math.PI,0);ctx.fill();
    ctx.fillStyle='#c0453e';ctx.beginPath();ctx.moveTo(hx-3,hy-11);ctx.quadraticCurveTo(hx+16,hy-24,hx+24,hy-8);
    ctx.quadraticCurveTo(hx+10,hy-12,hx+3,hy-9);ctx.closePath();ctx.fill();}
+  else if(n.hat==='bandana'){ctx.fillStyle='#8c2a24';ctx.beginPath();ctx.arc(hx,hy+3,14,Math.PI,0);ctx.fill();
+   ctx.fillRect(hx-14,hy-2,28,6);ctx.fillStyle='#5a4630';ctx.fillRect(hx-12,hy+30,24,22);}
+  else if(n.hat==='feather'){ctx.fillStyle='#5a3d9e';ctx.beginPath();ctx.ellipse(hx,hy-2,17,8,0,Math.PI,0);ctx.fill();
+   ctx.strokeStyle='#ff8fab';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(hx+10,hy-6);
+   ctx.quadraticCurveTo(hx+30,hy-34,hx+22,hy-48);ctx.stroke();}
+  else if(n.hat==='straw'){ctx.fillStyle='#e3c878';ctx.beginPath();ctx.ellipse(hx,hy,25,8,0,0,7);ctx.fill();
+   ctx.beginPath();ctx.ellipse(hx,hy-5,14,9,0,Math.PI,0);ctx.fill();}
+  else if(n.hat==='chef'){ctx.fillStyle='#f6f1e6';ctx.beginPath();ctx.arc(hx-8,hy-10,10,0,7);
+   ctx.arc(hx+8,hy-10,10,0,7);ctx.arc(hx,hy-17,11,0,7);ctx.fill();ctx.fillRect(hx-13,hy-8,26,8);}
+  else if(n.hat==='leaf'){ctx.fillStyle='#3d9a68';ctx.beginPath();ctx.ellipse(hx+8,hy-10,13,6,-.6,0,7);ctx.fill();
+   ctx.strokeStyle='#2f7a52';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(hx-2,hy-4);ctx.lineTo(hx+18,hy-15);ctx.stroke();}
+  else if(n.hat==='mitre'){ctx.fillStyle='#f3e6c8';ctx.beginPath();ctx.moveTo(hx-13,hy+2);
+   ctx.lineTo(hx,hy-38);ctx.lineTo(hx+13,hy+2);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#c9a84c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(hx,hy-30);ctx.lineTo(hx,hy-12);
+   ctx.moveTo(hx-6,hy-23);ctx.lineTo(hx+6,hy-23);ctx.stroke();}
   else if(n.hat==='ears'){ctx.fillStyle='#8ab85a';ctx.beginPath();
    ctx.moveTo(hx-12,hy+6);ctx.lineTo(hx-34,hy-4);ctx.lineTo(hx-11,hy-5);ctx.closePath();
    ctx.moveTo(hx+12,hy+6);ctx.lineTo(hx+34,hy-4);ctx.lineTo(hx+11,hy-5);ctx.closePath();ctx.fill();}
@@ -1311,6 +1460,13 @@ function render(){
   if(d>980)continue;const a=clamp(1.25-d/980,0,1);
   ctx.globalAlpha=a;panel(ctx,l.x-104,l.y-132,208,36,.5);
   text(ctx,`${l.icon}  ${l.name}`,l.x,l.y-108,18.5,'#ffe9a8','center');ctx.globalAlpha=1;}
+ for(const dz of DANGER){const d=dist(dz.x,dz.y,player.x,player.y);
+  if(d>dz.r+900)continue;
+  ctx.strokeStyle=`rgba(255,70,70,${.5+.3*Math.sin(elapsed*3.4)})`;ctx.lineWidth=5;
+  ctx.setLineDash([26,18]);ctx.lineDashOffset=-elapsed*46;
+  ctx.beginPath();ctx.ellipse(dz.x,dz.y,dz.r,dz.r*.8,0,0,7);ctx.stroke();ctx.setLineDash([]);
+  if(d<dz.r){panel(ctx,dz.x-190,dz.y-dz.r*.8-64,380,42,.62);
+   text(ctx,`☠ DANGER ZONE — ${dz.name}`,dz.x,dz.y-dz.r*.8-37,19,'#ff9a9a','center');}}
  for(const poi of POIS){const d=dist(poi.x,poi.y,player.x,player.y);
   if(d>820)continue;ctx.globalAlpha=clamp(1.2-d/820,0,1);
   panel(ctx,poi.x-104,poi.y-150,208,34,.48);
@@ -1412,6 +1568,12 @@ function drawMap(){
   ctx.fill();ctx.stroke();
   panel(ctx,x-86,y+16,172,27,.62);
   text(ctx,`${l.icon} ${l.name}`,x,y+35,15.5,'#fff6df','center');}
+ for(const dz of DANGER){const x=x0+dz.x*sx,y=y0+dz.y*sy;
+  ctx.fillStyle=`rgba(200,40,40,${.13+dz.level*.05})`;
+  ctx.beginPath();ctx.ellipse(x,y,dz.r*sx,dz.r*sy*.8,0,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(255,80,80,.9)';ctx.lineWidth=2.2;ctx.setLineDash([7,5]);
+  ctx.beginPath();ctx.ellipse(x,y,dz.r*sx,dz.r*sy*.8,0,0,7);ctx.stroke();ctx.setLineDash([]);
+  text(ctx,'☠ DANGER',x,y-dz.r*sy*.8-4,13,'#ff9a9a','center');}
  for(const poi of POIS){const x=x0+poi.x*sx,y=y0+poi.y*sy;
   ctx.fillStyle='#ffe9c9';ctx.strokeStyle='#5a3d10';ctx.lineWidth=1.6;
   ctx.beginPath();ctx.arc(x,y,4.4,0,7);ctx.fill();ctx.stroke();

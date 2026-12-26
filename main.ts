@@ -51,6 +51,8 @@ const dossier = {
               'hot-air balloon, butterflies, aurora at night',
               'western-fantasy realms: Orc War Camp, Sylvan Elf Enclave, Dwarf Deep Mine, Wizard Tower, Castle Tidewatch, Dragon Roost, Goblin Market, Haunted Graveyard, Unicorn Glade, Griffin Eyrie, Fairy Ring, Troll Bridge, with orc/elf/dwarf/wizard/knight/goblin NPCs',
               'mountain ridges, tributary rivers, carved gorges with bridges, hillshade relief and contour lines',
+              'every NPC carries their profession tool: blacksmith hammer, ranger bow, wizard staff, knight sword and shield, bard lute, and more',
+              'eight danger zones with skull warning signs, pulsing borders, map overlays and elite horned wisps',
               'photorealistic aerial textures per biome: grassland, pine canopy, desert dunes, snow-rock, cliff rock, water', 'synthesized ambient audio (WebAudio, offline)',
               'localStorage save', 'deterministic seeded world'],
   },
